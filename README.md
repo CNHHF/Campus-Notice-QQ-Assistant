@@ -1,6 +1,6 @@
 # 东方知讯 · 校园通知 QQ 助手 v1.3.1
 
-作者：HHF。此版本使用 NapCat / OneBot，提供 QQ 通知查询、自动推送、DeepSeek 检索、手动分发和 Windows 桌面管理。微信接入、授权、发送和 OpenClaw 运行依赖已移除。
+作者：HHF。此版本使用 NapCat / OneBot，提供 QQ 通知查询、自动推送、DeepSeek 检索、手动分发和 Windows 桌面管理。
 
 ## 部署
 
