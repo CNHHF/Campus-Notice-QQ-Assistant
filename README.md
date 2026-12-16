@@ -26,6 +26,6 @@
 
 先备份原配置、通知库和发送数据库；不要清空 `service.db` 或重新初始化已用群。将原采集间隔和QQ过滤规则迁移到 `bridge/bridge-config.json`，不要复制旧渠道凭据。旧发送记录和私密配置留在本机备份，升级不删除账号文件，也不会卸载用户其他应用。维护重启使用 `--wait-first-round`，不立即抓取。
 
-桌面安装包仅安装启动器和页面，需要已有项目、Python、NapCat与采集器，不是全组件离线包。[QQ服务说明](qq-service/README.md) / [桌面说明](desktop/README.md)。发布说明见 [CHANGELOG](CHANGELOG.md)。
+桌面安装包仅安装启动器和页面，需要已有项目、Python、NapCat与采集器，不是全组件离线包。[QQ服务说明](qq-service/README.md) / [桌面说明](desktop/README.md) / [Windows云服务器部署指南](docs/cloud-deploy.md)。发布说明见 [CHANGELOG](CHANGELOG.md)。
 
 自研代码MIT；采集器来自上游GPL-3.0，修改源码在 `crawler/`。学校标识不在代码授权范围。禁止上传runtime、.venv、数据库、日志或密钥。
