@@ -4,6 +4,19 @@
 
 ## 部署
 
+### 部署前需额外下载的外部组件
+
+本仓库仅包含自研服务、前端、桌面宿主与修改后的采集器源码，不包含以下第三方运行环境与客户端，部署前需自行下载：
+
+- **Python 3.12+**：<https://www.python.org/downloads/windows/>（安装时勾选 `Add python.exe to PATH`）
+- **NapCatQQ（OneBot 11 实现）**：<https://github.com/NapNeko/NapCatQQ>
+- **QQ Windows 客户端**（与 NapCatQQ 配套）：<https://im.qq.com/pcqq/>
+- **通知采集器（school-radar）**：`crawler/` 目录已包含修改后的 GPL-3.0 源码，可直接用 `crawler/build_exe.py` 构建 `school-radar.exe`；上游基础版本仓库：<https://github.com/MAIBAI-W/Campus-Notice-Classifier>
+- **DeepSeek API Key**（用于自然语言检索解析）：<https://platform.deepseek.com/>
+- **（可选）桌面启动器运行环境**：[WebView2 Evergreen Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/)、[NET Framework 4.8](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48)（Windows 10/11 通常已内置）
+
+### 部署步骤
+
 1. 安装 Python 3.12+，准备本项目和通知采集组件 `school-radar-pkg/school-radar`。
 2. 执行 `powershell -NoProfile -File .\qq-service\setup.ps1`，创建独立环境并安装本地 QQ 二维码渲染依赖。重跑保留既有设置。
 3. 安装并配置 NapCat / OneBot（只在本机 `127.0.0.1` 监听）：

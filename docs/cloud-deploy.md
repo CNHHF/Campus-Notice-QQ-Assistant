@@ -23,6 +23,14 @@
 
 ## 2. 云端环境准备（先不切换旧实例）
 
+> **部署前需额外下载的外部组件**（本仓库不包含以下第三方软件与凭据）：
+> - **Python 3.12+**：<https://www.python.org/downloads/windows/>
+> - **NapCatQQ**：<https://github.com/NapNeko/NapCatQQ>
+> - **QQ Windows 客户端**：<https://im.qq.com/pcqq/>
+> - **school-radar 上游参考**：<https://github.com/MAIBAI-W/Campus-Notice-Classifier>（推荐直接用本仓库 `crawler/` 源码构建匹配的 `school-radar.exe`）
+> - **DeepSeek API Key**：<https://platform.deepseek.com/>
+> - **（可选）桌面端运行环境**：[WebView2 Evergreen](https://developer.microsoft.com/en-us/microsoft-edge/webview2/)、[NET Framework 4.8](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48)
+
 1. **网络连通性**：确认云服务器可正常访问学校公开通知站点（若部分站点仅限校园网访问，服务器需位于校园网内网）。
 2. **安装 Python 3.12+**：安装时勾选 `Add Python to PATH`。
 3. **部署源码**：将本仓库源码放到云服务器纯英文无空格路径（例如 `C:\CampusNotice\`）。
