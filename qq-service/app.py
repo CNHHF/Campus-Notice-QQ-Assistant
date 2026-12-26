@@ -74,7 +74,7 @@ class Service:
         self.data = Path(data_dir or BASE / "runtime")
         self.data.mkdir(parents=True, exist_ok=True)
         self.db_path = self.data / "service.db"
-        self.radar = Path(radar_db or os.environ.get("RADAR_DB") or ROOT / "school-radar-pkg/school-radar/data/radar.db")
+        self.radar = Path(radar_db or os.environ.get("RADAR_DB") or (ROOT / "school-radar-pkg/school-radar/data/radar.db" if (ROOT/"school-radar-pkg/school-radar/school-radar.exe").exists() else ROOT / "crawler/data/radar.db"))
         self.lock = threading.RLock()
         self.session_locks = collections.defaultdict(threading.Lock)
         self.context = {}
@@ -949,6 +949,9 @@ def make_handler(service):
                     return self.reply(200, {'ok':True}, cookie=f'campus_session={session}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800')
                 if not self.authenticated():
                     return self.reply(401, {'error':'请先登录管理页面'})
+                if path == '/api/mail':
+                    import mail_push
+                    return self.reply(200, mail_push.handle(service, value))
                 if path == '/api/logout':
                     match = re.search(r'campus_session=([A-Za-z0-9_-]+)', self.headers.get('Cookie',''))
                     if match:
@@ -1004,6 +1007,8 @@ def main():
     for _ in range(2):
         threading.Thread(target=service.query_worker, daemon=True).start()
     threading.Thread(target=service.scheduler, daemon=True).start()
+    import mail_auto
+    threading.Thread(target=mail_auto.worker, args=(service,), daemon=True).start()
     print(f'Campus QQ admin: http://127.0.0.1:{args.port}', flush=True)
     try:
         server.serve_forever()

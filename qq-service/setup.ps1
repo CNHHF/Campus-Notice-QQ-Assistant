@@ -8,4 +8,4 @@ if (-not (Test-Path -LiteralPath $python)) {
 if ($LASTEXITCODE) { throw 'Dependency installation failed.' }
 $config = Join-Path (Split-Path -Parent $PSScriptRoot) 'bridge\bridge-config.json'
 if (-not (Test-Path -LiteralPath $config)) { Copy-Item -LiteralPath ($config.Replace('bridge-config.json','bridge-config.example.json')) -Destination $config }
-Write-Output 'QQ-only setup complete; existing credentials and data preserved.'
+Write-Output 'Campus notice setup complete; existing credentials and data preserved.'

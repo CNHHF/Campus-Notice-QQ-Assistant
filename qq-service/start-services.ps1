@@ -20,7 +20,13 @@ if (-not $InspectOnly) {
     try {
         if (-not (Get-CimInstance Win32_Process -Filter "name='school-radar.exe'" | Select-Object -First 1)) {
             $radar=Join-Path $root 'school-radar-pkg\school-radar'
-            Start-Process -WindowStyle Hidden -FilePath (Join-Path $radar 'school-radar.exe') -ArgumentList '--no-open','--serve-only' -WorkingDirectory $radar
+            if (Test-Path (Join-Path $radar 'school-radar.exe')) {
+                Start-Process -WindowStyle Hidden -FilePath (Join-Path $radar 'school-radar.exe') -ArgumentList '--no-open','--serve-only' -WorkingDirectory $radar
+            } elseif (-not (Port-Ready 8765)) {
+                $py=Join-Path $PSScriptRoot '.venv\Scripts\python.exe'
+                $script=Join-Path $root 'crawler\app.py'
+                Start-Process -WindowStyle Hidden -FilePath $py -ArgumentList ('-X utf8 "'+$script+'" --no-open') -WorkingDirectory $root -RedirectStandardOutput (Join-Path $runtime 'crawl.log') -RedirectStandardError (Join-Path $runtime 'crawl-errors.log')
+            }
         }
     } catch {$errorsFound.Add('Notice workbench launch failed.')}
     try {

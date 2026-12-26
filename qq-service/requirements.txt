@@ -1,1 +1,4 @@
 qrcode==8.2
+requests
+beautifulsoup4
+lxml

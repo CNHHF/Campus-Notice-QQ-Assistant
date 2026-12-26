@@ -916,7 +916,7 @@ def main() -> None:
         # 第一次使用先说清"数据在哪、会不会上传"，比事后翻 README 有用
         print("数据只存在本机：", DATA)
         print("程序不向任何外部服务发送数据，抓取范围限于学校官网公开列出的通知。")
-    if args.setup or not prof.onboarded:
+    if args.setup or (not args.no_open and not prof.onboarded):
         prof = PF.ask_profile(prof)
         PF.save(PROFILE, prof)
 
