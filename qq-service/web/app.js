@@ -213,7 +213,7 @@ setInterval(async()=>{if(!el('shell').hidden&&!changing){try{await refresh();}ca
 el('services-start').addEventListener('click',async()=>{el('services-start').disabled=true;try{const r=await api('/api/services/start',{});await refresh();toast(r.message);}catch(e){toast(e.message,true);}finally{el('services-start').disabled=!!state?.services?.starting;}});
 setInterval(async()=>{if(state?.services?.starting&&!el('shell').hidden){try{await refresh();}catch{}}},3000);
 
-function invalidateManual(){updateInboxSelection();manualBatch=null;el('manual-cancel').hidden=true;el('manual-send').hidden=true;el('manual-items').replaceChildren();el('manual-summary').textContent='选择已更新，请重新预览后发送。';updateComposeSteps();}
+function invalidateManual(){updatePreviewLabel();updateInboxSelection();manualBatch=null;el('manual-cancel').hidden=true;el('manual-send').hidden=true;el('manual-items').replaceChildren();el('manual-summary').textContent='选择已更新，请重新预览后发送。';updateComposeSteps();}
 function renderManualTargets(){
   const c=state.config, sig=JSON.stringify([c.groups,c.private_users]);
   if(sig===manualTargetSignature)return;manualTargetSignature=sig;
@@ -232,14 +232,46 @@ function renderManualBatch(result){
   for(const item of result.items){const row=node('article',undefined,'search-result');row.append(node('strong',(item.target_kind==='group'?'群 ':'私人 QQ ')+item.target_id+' · '+(manualLabels[item.status]||item.status)),node('p',item.message));box.append(row);}
   const duplicates=result.items.filter(x=>x.status==='wait_resend').length;
   const ready=result.items.filter(x=>['prepared','wait_resend'].includes(x.status)).length;
-  el('manual-send').textContent=duplicates?'确认重新发送':'确认发送';
+  el('manual-send').textContent=duplicates?'确认重发 QQ':'确认发送 QQ';
   el('manual-cancel').hidden=!ready;
   updateInboxSelection();
   el('manual-send').hidden=!ready;el('manual-send').disabled=false;
   el('manual-summary').textContent=result.active?'正在发送，请勿关闭服务。结果不确定的消息不会自动重发。':duplicates?`这些信息已经发送过，是否重新发送？其中 ${duplicates} 条为重复消息，本次共 ${ready} 条；请核对明细后确认，或取消。`:ready?`将发送 ${ready} 条消息，请核对接收对象和内容后确认。`:`任务状态：成功 ${result.items.filter(x=>x.status==='sent').length}，失败 ${result.items.filter(x=>x.status==='failed').length}，结果不确定 ${result.items.filter(x=>x.status==='uncertain').length}，跳过 ${result.items.filter(x=>x.status==='skipped').length}。`;
 }
 el('manual-clear').addEventListener('click',()=>{manualSelection.clear();el('search-results').querySelectorAll('input[type=checkbox]').forEach(x=>x.checked=false);el('manual-count').textContent='已选 0 条通知';invalidateManual();});
-el('manual-preview').addEventListener('click',async()=>{const b=el('manual-preview');b.disabled=true;try{const targets=[...el('manual-targets').querySelectorAll('input:checked')].map(x=>({kind:x.dataset.kind,id:x.value}));renderManualBatch(await api('/api/manual/preview',{urls:[...manualSelection],targets}));}catch(e){toast(e.message,true);}finally{b.disabled=false;}});
+async function checkMailAuth(prefix){
+  const status=el(prefix+'-check')
+  status.hidden=el(prefix+'-channel').value!=='agent'
+  if(status.hidden)return
+  status.textContent='正在验证 Agently 发信权限…'
+  try{
+    const result=await api('/api/mail',{action:'agent_status'})
+    status.textContent=result.message
+  }catch(error){status.textContent='无法验证授权 · '+error.message}
+}
+function previewRecipients(){
+  const targets=[...el('manual-targets').querySelectorAll('input:checked')].map(x=>({kind:x.dataset.kind,id:x.value}))
+  const mailCount=el('em-list')?.querySelectorAll('input:checked').length||0
+  return {targets,mailCount}
+}
+function updatePreviewLabel(){
+  const {targets,mailCount}=previewRecipients()
+  el('manual-preview').textContent=targets.length?'预览 QQ · '+targets.length+' 个对象':mailCount?'预览邮件 · '+mailCount+' 人':'预览推送'
+}
+el('manual-preview').addEventListener('click',async()=>{
+  const {targets,mailCount}=previewRecipients()
+  if(!targets.length){
+    if(!mailCount)return toast('请勾选邮箱收件人或 QQ 接收对象',true)
+    el('em-preview').click()
+    el('em-preview').scrollIntoView({block:'center'})
+    return
+  }
+  const b=el('manual-preview')
+  b.disabled=true
+  try{renderManualBatch(await api('/api/manual/preview',{urls:[...manualSelection],targets}))}
+  catch(e){toast(e.message,true)}
+  finally{b.disabled=false}
+})
 el('manual-send').addEventListener('click',async()=>{if(!manualBatch)return;el('manual-send').disabled=true;try{renderManualBatch(await api('/api/manual/send',{batch:manualBatch.batch,confirm_resend:manualBatch.items.some(x=>x.status==='wait_resend')}));}catch(e){toast(e.message,true);el('manual-send').disabled=false;}});
 setInterval(async()=>{if(manualBatch?.active&&!el('shell').hidden){const batch=manualBatch.batch;try{const result=await api('/api/manual/status?batch='+encodeURIComponent(batch));if(manualBatch?.batch===batch)renderManualBatch(result);}catch(e){toast(e.message,true);}}},2000);
 
@@ -335,7 +367,7 @@ function updateInboxSelection(){
  const count=manualSelection.size;el('manual-count').textContent=`已选 ${count} 条通知`;el('inbox-selection-count').textContent=count?`已选 ${count} 条，跨页选择保留`:'勾选通知后可批量推送';el('compose-count').textContent=String(count);if(inbox.selected)renderReader();
 }
 function openCompose(){inbox.returnFocus=document.activeElement;el('compose-drawer').hidden=false;el('compose-backdrop').hidden=false;document.body.classList.add('compose-open');el('close-compose').focus();}
-function closeCompose(restore=true){if(!el('compose-drawer'))return;const wasOpen=!el('compose-drawer').hidden;el('compose-drawer').hidden=true;el('compose-backdrop').hidden=true;document.body.classList.remove('compose-open');if(wasOpen&&restore&&inbox.returnFocus?.isConnected)inbox.returnFocus.focus();}
+function closeCompose(restore=true){if(el('em-password'))el('em-password').value='';if(!el('compose-drawer'))return;const wasOpen=!el('compose-drawer').hidden;el('compose-drawer').hidden=true;el('compose-backdrop').hidden=true;document.body.classList.remove('compose-open');if(wasOpen&&restore&&inbox.returnFocus?.isConnected)inbox.returnFocus.focus();}
 el('open-compose').addEventListener('click',openCompose);el('close-compose').addEventListener('click',()=>closeCompose());el('compose-backdrop').addEventListener('click',()=>closeCompose());
 for(const button of document.querySelectorAll('[data-folder]'))button.addEventListener('click',()=>{if(searchBusy)return;inbox.folder=button.dataset.folder;updateInboxCaption();runSearch();});
 el('reader-star').addEventListener('click',async()=>{if(!inbox.selected)return;try{await setInboxFlag(inbox.selected.url,{starred:!inbox.selected.starred});}catch(error){toast(error.message,true);}});
@@ -374,3 +406,156 @@ el('qq-console-refresh').addEventListener('click',refreshQQConsole);
 el('qq-login-qr').addEventListener('click',async()=>{if(qqConsoleBusy)return;qqConsoleBusy=true;el('qq-login-qr').disabled=true;try{const value=await api('/api/qq-console/qr',{refresh:true});el('qq-console-message').textContent=value.message;showQQCode(value);}catch(error){showQQCode({qr_ready:false});toast(error.message,true);}finally{qqConsoleBusy=false;el('qq-login-qr').disabled=qqLoggedIn;}});
 el('qq-console-start').addEventListener('click',async()=>{el('qq-console-start').disabled=true;try{await api('/api/services/start',{});toast('已请求启动 / 修复，请稍后刷新状态。');await refreshQQConsole();}catch(error){toast(error.message,true);}finally{el('qq-console-start').disabled=false;}});
 setInterval(()=>{if(!el('connect').hidden&&!el('pane-qq').hidden&&!el('shell').hidden&&!document.hidden)refreshQQConsole();},10000);
+
+
+;(()=>{
+ const panel=document.createElement('article')
+ panel.className='panel'
+ panel.id='email-panel'
+ panel.innerHTML='<div class="panel-heading"><h2>校邮箱分发</h2><span class="chip" id="em-total">学号白名单</span></div>'+
+ '<details id="em-edit"><summary>管理白名单</summary><textarea id="em-ids" rows="4" placeholder="每行一个学号，可粘贴多行"></textarea><button class="secondary" id="em-save">保存白名单</button></details>'+
+ '<div class="status-row">收件人 · @zufedfc.edu.cn<button class="text-button" id="em-all">全选 / 清空</button></div><div id="em-list"></div>'+
+ '<label>发信通道<select id="em-channel"><option value="agent">腾讯 Agently Mail</option><option value="smtp">腾讯企业邮箱 · SMTP</option></select></label>'+
+ '<p class="info-note" id="em-check" role="status"></p><div id="em-auth" hidden><label>发件人<input type="email" autocomplete="off" id="em-from" placeholder="完整企业邮箱地址"></label><label>客户端专用密码<input type="password" autocomplete="off" id="em-password" placeholder="本次发送使用，不保存"></label></div>'+
+ '<p class="info-note">白名单默认全选，可取消勾选。每人单独收到一封汇总邮件。每批最多 50 人、50 条通知，与下方 QQ 推送分开操作。24 小时内跳过同一学号的相同正文。</p>'+
+ '<div class="form-actions"><button class="secondary" id="em-preview">预览邮件</button><button class="primary" id="em-send" hidden>确认发送</button></div><div id="em-result" role="status"></div>'
+ el('manual-panel').before(panel)
+ const get=k=>el('em-'+k), call=(action,args={})=>api('/api/mail',{action,...args})
+ let batch=null,busy=false,revision=0,savedIds=null
+ const boxes=()=>[...get('list').querySelectorAll('input')]
+ function reset(){
+   updatePreviewLabel()
+   revision++
+   batch=null
+   get('send').hidden=true
+   get('auth').hidden=get('channel').value!=='smtp'
+   if(get('auth').hidden)get('password').value=''
+   if(!busy)get('result').textContent=''
+ }
+ function render({ids}){
+   reset()
+   savedIds=get('ids').value=ids.join('\n')
+   get('total').textContent='白名单 · '+ids.length+' 人'
+   get('list').replaceChildren()
+   if(!ids.length)get('edit').open=true
+   for(const id of ids){
+     const label=document.createElement('label'), box=document.createElement('input')
+     label.className='toggle-label'
+     box.type='checkbox';box.value=id;box.checked=true
+     label.append(box,id)
+     get('list').append(label)
+   }
+   updatePreviewLabel()
+ }
+ async function run(fn){
+   if(busy)return
+   busy=true
+   el('manual-preview').disabled=true
+   const controls=panel.querySelectorAll('button,input,select,textarea')
+   controls.forEach(x=>x.disabled=true)
+   try{await fn()}catch(e){get('result').textContent=e.message}
+   finally{busy=false;el('manual-preview').disabled=false;controls.forEach(x=>x.disabled=false)}
+ }
+ el('open-compose').addEventListener('click',()=>run(async()=>{
+   savedIds=null
+   get('list').replaceChildren()
+   get('ids').value=''
+   reset()
+   render(await call('list'))
+   checkMailAuth('em')
+ }))
+ el('close-compose').addEventListener('click',()=>get('password').value='')
+ panel.oninput=e=>{if(e.target!==get('password'))reset()}
+ get('channel').onchange=()=>checkMailAuth('em')
+ get('all').onclick=()=>{const list=boxes(),next=list.some(x=>!x.checked);list.forEach(x=>x.checked=next);reset()}
+ get('save').onclick=()=>run(async()=>{
+   const ids=get('ids').value.split(/[\s,，;；]+/).filter(Boolean)
+   if(!ids.length&&!confirm('清空学号白名单？'))return
+   render(await call('save',{ids,expected:savedIds?savedIds.split('\n'):[]}))
+   get('edit').open=false
+   get('result').textContent='已保存，默认全选。请核对收件人。'
+ })
+ get('preview').onclick=()=>run(async()=>{
+   reset()
+   if(savedIds!==get('ids').value)throw Error('请先保存白名单并重新勾选收件人')
+   const args={ids:boxes().filter(x=>x.checked).map(x=>x.value),urls:[...manualSelection],channel:get('channel').value,sender:get('from').value.trim()}
+   if(args.ids.length>50)throw Error('每批最多 50 人，请取消部分勾选后分批发送')
+   const value=await call('preview',args)
+   batch={...value,urls:JSON.stringify(args.urls),revision}
+   get('result').textContent=value.addresses.join('\n')+'\n\n东方知讯 · 校园通知\n\n'+value.body
+   get('send').textContent='确认发送邮件给 '+args.ids.length+' 人'
+   get('send').hidden=false
+ })
+ get('send').onclick=()=>run(async()=>{
+   if(!batch||batch.urls!==JSON.stringify([...manualSelection])||revision!==batch.revision)throw Error('通知已变更，请重新预览')
+   if(get('channel').value==='smtp'&&!get('password').value)throw Error('请填写客户端专用密码')
+   const token=batch.token,password=get('password').value
+   reset();get('password').value=''
+   get('result').textContent='逐人发送中，请勿关闭服务…'
+   const result=await call('send',{token,password,confirm:true}).catch(e=>{
+     throw Error(e.message+'。若发送状态不明，请先核对发件箱。')
+   })
+   if(result.results.some(x=>x.includes('Agently')))checkMailAuth('em')
+   get('result').textContent=result.results.join('\n')
+ })
+})()
+
+
+;(()=>{
+ const m=id=>el('mail-'+id)
+ let ids=[],running=false
+ function search(){
+   const list=m('people'), matches=ids.filter(id=>id.includes(m('query').value.trim()))
+   list.replaceChildren()
+   m('count').textContent=matches.length+' / '+ids.length+' 人'
+   if(!matches.length)list.append(node('p',ids.length?'没有匹配的学号':'尚未添加学号','empty'))
+   for(const id of matches){
+     const row=node('div',undefined,'status-row'),remove=node('button','移除','text-button')
+     remove.onclick=()=>{if(confirm('将 '+id+' 移出白名单并停止后续投递？'))update('remove',{sid:id})}
+     row.append(node('span',id+'@zufedfc.edu.cn'),remove)
+     list.append(row)
+   }
+ }
+ function channel(){
+   checkMailAuth('mail')
+   m('credentials').hidden=m('channel').value!=='smtp'
+   if(m('credentials').hidden)m('secret').value=''
+ }
+ async function update(action='settings',data={}){
+   if(running)return
+   running=true
+   try{
+     const value=await api('/api/mail',{action,...data})
+     ids=value.ids
+     if(action==='add'){m('id').value='';m('query').value='';m('id').focus()}
+     search()
+     if(!['add','remove'].includes(action)){
+       m('channel').value=value.channel;m('from').value=value.sender;channel()
+     }
+     m('state').textContent=value.status.includes('已暂停')?'已暂停':value.enabled?'自动推送已开启':'自动推送已关闭'
+     m('report').textContent='自动推送记录 · '+value.status
+     m('on').textContent=value.enabled?'保存发信设置':'开启自动推送'
+     m('off').disabled=!value.enabled
+     if(action==='add'||action==='remove')toast(action==='add'?'已加入白名单':'已移出白名单')
+   }catch(err){toast(err.message,true);m('report').textContent=err.message}
+   finally{running=false}
+ }
+ m('add').onsubmit=e=>{e.preventDefault();update('add',{sid:m('id').value.trim()})}
+ m('query').oninput=search
+ m('channel').onchange=channel
+ m('reload').onclick=()=>update()
+ m('on').onclick=()=>{
+   if(!confirm('确认向白名单内的 '+ids.length+' 人自动推送后续新增通知？'))return
+   update('configure',{enabled:true,channel:m('channel').value,sender:m('from').value.trim(),password:m('secret').value,expected:ids})
+   m('secret').value=''
+ }
+ m('off').onclick=()=>update('configure',{enabled:false})
+ const pane=el('pane-mail')
+ const refresh=()=>{
+   if(!pane.hidden&&!el('connect').hidden&&!el('shell').hidden)update()
+   else m('secret').value=''
+ }
+ const obs=new MutationObserver(refresh)
+ for(const n of [pane,el('connect'),el('shell')])obs.observe(n,{attributes:true,attributeFilter:['hidden']})
+ refresh()
+})()

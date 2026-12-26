@@ -15,7 +15,7 @@ def selected_process(row, root, gateway_pid=0):
     executable=(row.get('ExecutablePath') or '').replace('\\','/').lower()
     base=root.as_posix().lower().rstrip('/')+'/'
     if executable.endswith(('/python.exe','/pythonw.exe')):
-        return any(base+part in command for part in ('qq-service/app.py','qq-service/launch.py','bridge/bridge.py'))
+        return any(base+part in command for part in ('qq-service/app.py','qq-service/launch.py','bridge/bridge.py','crawler/app.py'))
     if executable in (base+'school-radar-pkg/school-radar/school-radar.exe',base+'school-radar-pkg/school-radar/school-radar-cli.exe'):
         return True
     if executable.endswith('/qq.exe') and base+'qq-client/napcat/' in command:
@@ -27,6 +27,9 @@ def safe_to_stop(root):
     database=root/'qq-service/runtime/service.db'
     if database.exists():
         with closing(sqlite3.connect('file:'+database.as_posix()+'?mode=ro',uri=True,timeout=2)) as db:
+            if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='mail_attempt'").fetchone():
+                if db.execute("SELECT 1 FROM mail_attempt WHERE status='sending' AND stamp>? LIMIT 1",(time.time()-600,)).fetchone():
+                    return False
             for table,states in [('deliveries',"'sending'"),('manual_push',"'queued','sending'")]:
                 if db.execute('SELECT COUNT(*) FROM '+table+' WHERE status IN ('+states+')').fetchone()[0]:return False
     bridge=root/'bridge'

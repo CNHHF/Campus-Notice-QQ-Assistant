@@ -638,7 +638,7 @@
       <article class="panel" id="manual-panel">
        <div class="panel-heading">
         <h2>
-         选择接收对象
+         QQ · 选择接收对象
         </h2>
         <span class="chip" id="manual-count">
          已选 0 条通知
@@ -727,6 +727,7 @@
       <button aria-controls="pane-qq" aria-selected="false" data-setting-tab="qq" id="tab-qq" role="tab" tabindex="-1" type="button">
        QQ 与模型
       </button>
+      <button aria-controls="pane-mail" aria-selected="false" data-setting-tab="mail" id="tab-mail" role="tab" tabindex="-1" type="button">邮箱</button>
 
      </div>
      <div aria-labelledby="tab-automation" class="settings-pane" id="pane-automation" role="tabpanel">
@@ -803,6 +804,25 @@
          </button>
         </form>
        </details>
+      </article>
+     </div>
+     <div aria-labelledby="tab-mail" class="settings-pane" hidden id="pane-mail" role="tabpanel">
+      <article class="panel">
+       <div class="panel-heading"><h2>学号白名单</h2><span class="chip" id="mail-count">0 人</span></div>
+       <form id="mail-add"><input aria-label="学号" inputmode="numeric" pattern="[0-9]{5,20}" id="mail-id" required placeholder="输入学号，按回车添加"><button class="primary">添加</button></form>
+       <p class="muted">收件地址为 学号@zufedfc.edu.cn，添加后立即生效。</p>
+       <input id="mail-query" type="search" placeholder="搜索全部或部分学号" aria-label="搜索白名单">
+       <div id="mail-people"></div>
+      </article>
+      <article class="panel">
+       <div class="panel-heading"><h2>邮件自动推送</h2><span id="mail-state" class="chip">读取中</span></div>
+       <p>每分钟检查一次采集库，按「采集与推送」的筛选规则，逐人汇总发送新通知。无需 QQ 在线。</p>
+       <label>发信方式<select id="mail-channel"><option value="agent">腾讯 Agently Mail</option><option value="smtp">腾讯企业邮箱 · SMTP</option></select></label>
+       <p class="info-note" id="mail-check" role="status"></p>
+       <div id="mail-credentials" hidden><label>企业邮箱<input id="mail-from" type="email" autocomplete="off"></label><label>客户端专用密码<input type="password" id="mail-secret" autocomplete="off" placeholder="仅保留在内存，重启服务后需重新输入"></label></div>
+       <p class="info-note">开启后会向所有白名单学号自动发信。首次开启、重新开启及新增学号均跳过历史通知。移除学号后停止后续投递。</p>
+       <div class="form-actions"><button id="mail-on" class="primary">开启自动推送</button><button id="mail-off" class="secondary">关闭</button><button class="text-button" id="mail-reload">刷新状态</button></div>
+       <p id="mail-report" role="status"></p>
       </article>
      </div>
      <div aria-labelledby="tab-qq" class="settings-pane" hidden="" id="pane-qq" role="tabpanel">

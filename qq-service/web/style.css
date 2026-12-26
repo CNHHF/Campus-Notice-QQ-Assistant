@@ -51,3 +51,17 @@ body.inbox-mode{overflow:hidden;background:#fff}.inbox-mode main{height:100dvh;d
 
 /* Original school seal: preserve its shape, colour and transparency. */
 .brand-mark{width:40px;height:40px;min-width:40px;background:transparent;border-radius:0;box-shadow:none;padding:0}.brand-mark img{display:block;width:100%;height:100%;object-fit:contain}.login-card>.brand-mark{width:64px;height:64px}
+
+#email-panel{margin:0 0 14px;padding:20px;border:1px solid #e2ebf0;box-shadow:none}
+#email-panel h2{font-size:14px}
+#em-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;max-height:160px;overflow:auto;margin:12px 0}
+#em-list label{overflow-wrap:anywhere;padding:6px;background:#f6f8fa}
+#em-result{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;font-size:12px}
+#email-panel label{margin:6px 0}
+#email-panel button[hidden],#em-auth[hidden]{display:none!important}
+
+#pane-mail:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:22px;align-items:start}
+#mail-add{display:flex;gap:10px;margin-bottom:8px}#mail-add input{margin:0}
+#mail-query,#pane-mail label{margin-top:18px}#mail-people{max-height:42vh;overflow:auto;margin-top:8px}
+#mail-people button{color:#a14b36;padding:6px}#mail-people span{overflow-wrap:anywhere}
+#pane-mail .form-actions{flex-wrap:wrap}#mail-report{font-size:12px}
