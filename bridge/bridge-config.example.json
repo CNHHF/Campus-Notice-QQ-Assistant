@@ -20,5 +20,5 @@
   "quiet_hours": [],
   "min_score": 0,
   "max_age_days": 30,
-  "qq_push_paused": false
+  "email_push_paused": false
 }

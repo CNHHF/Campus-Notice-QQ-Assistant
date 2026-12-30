@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>校园通知 · 学生邮箱订阅</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico"/>
+  <link rel="stylesheet" href="/subscribe.css"/>
+  <script defer src="/subscribe.js"></script>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <img src="/school-logo.png" alt="浙江财经大学东方学院校徽" width="44" height="44"/>
+        <div>
+          <span class="eyebrow">CAMPUS NOTICE · EMAIL SUBSCRIPTION</span>
+          <h1>东方 · 校园通知邮件订阅</h1>
+        </div>
+      </div>
+      <div class="status-pill" id="meta-status">正在读取部门目录…</div>
+    </header>
+
+    <div class="banner" id="toast" hidden role="status"></div>
+
+    <section class="card" id="smtp-warning" hidden>
+      <h2>发信服务暂未就绪</h2>
+      <p>管理员尚未完成发信邮箱（SMTP）配置，当前暂时无法发送邮箱验证码。请联系管理员配置后再试。</p>
+    </section>
+
+    <section class="card unsubscribe-card" id="unsubscribe-view" hidden>
+      <span class="eyebrow">UNSUBSCRIBE</span>
+      <h2>取消校园通知邮件订阅</h2>
+      <p id="unsub-desc">正在核对订阅信息…</p>
+      <div class="unsub-depts" id="unsub-depts"></div>
+      <div class="actions">
+        <button type="button" class="danger" id="confirm-unsub">确认退订所有通知</button>
+        <a class="secondary-link" href="/subscribe">返回管理 / 重新订阅</a>
+      </div>
+    </section>
+
+    <main id="subscribe-view">
+      <section class="card intro-card">
+        <div>
+          <h2>按学院与部门定制你的校园通知</h2>
+          <p>填写你的常用接收邮箱，完成验证码验证后，勾选你想关注的学院和职能部门。官网有新通知发布时，系统会自动把标题、摘要和原文链接发到你的邮箱；已有历史旧通知不会重复刷屏。</p>
+        </div>
+      </section>
+
+      <section class="card" id="step-email">
+        <div class="step-head">
+          <span class="step-num">1</span>
+          <div>
+            <h2>验证接收邮箱</h2>
+            <p>支持 QQ 邮箱、163 邮箱、学校邮箱等常用电子邮箱；再次验证同一邮箱可随时修改已选部门。</p>
+          </div>
+        </div>
+
+        <div class="email-grid" id="email-inputs">
+          <label>
+            接收邮箱账号
+            <input id="student-email" type="email" autocomplete="email" placeholder="例如 123456@qq.com" maxlength="120" required/>
+          </label>
+          <div class="code-row">
+            <label>
+              邮箱验证码（6 位）
+              <input id="student-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="输入收到的 6 位验证码" autocomplete="one-time-code"/>
+            </label>
+            <button type="button" class="secondary" id="send-code-btn">获取验证码</button>
+            <button type="button" class="primary" id="verify-code-btn">验证并加载订阅</button>
+          </div>
+          <label>
+            姓名或班级备注（选填）
+            <input id="student-label" type="text" maxlength="40" placeholder="例如 张三 / 金融 2401（方便管理员识别）"/>
+          </label>
+        </div>
+
+        <div class="verified-bar" id="verified-bar" hidden>
+          <div>
+            <strong id="verified-email-text">已验证邮箱</strong>
+            <span id="verified-state-text">已就绪，请在下方勾选部门并保存</span>
+          </div>
+          <div class="verified-actions">
+            <button type="button" class="secondary" id="change-email-btn">更换邮箱</button>
+            <button type="button" class="danger-outline" id="self-unsub-btn" hidden>退订全部邮件</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="step-depts">
+        <div class="step-head">
+          <span class="step-num">2</span>
+          <div class="step-title-grow">
+            <h2>勾选要订阅的网页部门</h2>
+            <p>仅推送你勾选部门的新发布公开通知；可随时再次验证邮箱来增减订阅部门。</p>
+          </div>
+          <span class="count-badge" id="selected-count">已选 0 个部门</span>
+        </div>
+
+        <div class="dept-toolbar">
+          <input id="dept-filter" type="search" placeholder="筛选学院或部门名称，例如：教务、信息、图书馆…"/>
+          <div class="quick-btns">
+            <button type="button" class="chip-btn" id="pick-all">全选全部</button>
+            <button type="button" class="chip-btn" id="pick-colleges">全选学院</button>
+            <button type="button" class="chip-btn" id="pick-offices">全选职能部门</button>
+            <button type="button" class="chip-btn" id="pick-clear">清空</button>
+          </div>
+        </div>
+
+        <div id="dept-groups" class="dept-groups">
+          <p class="empty-msg">正在加载学院与部门列表…</p>
+        </div>
+      </section>
+
+      <section class="submit-bar">
+        <div class="submit-hint" id="submit-hint">完成邮箱验证并至少勾选 1 个部门后即可保存。</div>
+        <button type="button" class="primary large" id="save-subscribe-btn">保存邮箱订阅</button>
+      </section>
+
+      <section class="card result-card" id="result-card" hidden>
+        <h2 id="result-title">订阅已生效</h2>
+        <p id="result-body"></p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>浙江财经大学东方学院 · 校园公开通知自动投递</span>
+      <span>支持每封邮件底部一键退订</span>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,45 +1,36 @@
-# 东方知讯 · 校园通知 QQ 助手 v1.3.2
+# 东方知讯 · 校园通知邮件推送助手 v1.4.0
 
-作者：HHF。此版本使用 NapCat / OneBot，提供 QQ 通知查询、自动推送、DeepSeek 检索、手动分发和 Windows 桌面管理。
+作者：HHF。此版本全面切换为 **SMTP 电子邮件推送 + 学生自主订阅网页**，移除 QQ / NapCat 客户端登录与风控依赖，保留通知收件箱、采集工作台与 Windows 部署能力。
+
+## 核心架构
+
+- **学生端订阅页（`/subscribe`）**：公开访问，支持常用邮箱验证码校验，学生自行勾选关注的一个或多个学院/职能部门；邮件底部提供修改与一键退订入口。
+- **管理员后台（`/admin` / `/`）**：口令登录后可浏览通知收件箱、查看与管理学生订阅邮箱、手动群发/补发通知邮件、配置全局关键词排除规则与 SMTP 发信服务器，并支持发送测试邮件。
+- **独立采集调度（`bridge/bridge.py`）**：默认每 60 分钟读取公开校园通知并写入本地 `radar.db`，不负责发信；邮件发送由 `qq-service/app.py` 基于只读归档与 `service.db` 去重投递。
 
 ## 部署
 
-### 部署前需额外下载的外部组件
-
-本仓库仅包含自研服务、前端、桌面宿主与修改后的采集器源码，不包含以下第三方运行环境与客户端，部署前需自行下载：
+### 部署前需额外准备的外部组件
 
 - **Python 3.12+**：<https://www.python.org/downloads/windows/>（安装时勾选 `Add python.exe to PATH`）
-- **NapCatQQ（OneBot 11 实现）**：<https://github.com/NapNeko/NapCatQQ>
-- **QQ Windows 客户端**（与 NapCatQQ 配套）：<https://im.qq.com/pcqq/>
-- **通知采集器（school-radar）**：`crawler/` 目录已包含修改后的 GPL-3.0 源码，可直接用 `crawler/build_exe.py` 构建 `school-radar.exe`；上游基础版本仓库：<https://github.com/MAIBAI-W/Campus-Notice-Classifier>
-- **DeepSeek API Key**（用于自然语言检索解析）：<https://platform.deepseek.com/>
-- **（可选）桌面启动器运行环境**：[WebView2 Evergreen Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/)、[NET Framework 4.8](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48)（Windows 10/11 通常已内置）
+- **通知采集器（`school-radar`）**：`crawler/` 目录已包含修改后的 GPL-3.0 源码，可直接用 `crawler/build_exe.py` 构建 `school-radar.exe`；上游参考：<https://github.com/MAIBAI-W/Campus-Notice-Classifier>
+- **发信邮箱与 SMTP 授权码**：支持 QQ 邮箱（`smtp.qq.com:465` SSL）、163 邮箱（`smtp.163.com:465` SSL）、企业邮箱或校内 SMTP 服务器
+- **（可选）DeepSeek API Key**：<https://platform.deepseek.com/>
+- **（可选）桌面启动器运行环境**：[WebView2 Evergreen Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/)、[NET Framework 4.8](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48)
 
 ### 部署步骤
 
-1. 安装 Python 3.12+，准备本项目和通知采集组件 `school-radar-pkg/school-radar`。
-2. 执行 `powershell -NoProfile -File .\qq-service\setup.ps1`，创建独立环境并安装本地 QQ 二维码渲染依赖。重跑保留既有设置。
-3. 安装并配置 NapCat / OneBot（只在本机 `127.0.0.1` 监听）：
-   - 在 NapCat 控制台（默认 `http://127.0.0.1:6099`）登录自己的 QQ 账号（不要共享他人账号或凭据）。
-   - 新建 **HTTP 服务端**（供本系统发送消息）：监听 `127.0.0.1`，端口 `3000`，消息格式选 `array`，设置接口 Token。
-   - 新建 **HTTP 客户端**（供 NapCat 上报群/@ 消息）：上报地址填 `http://127.0.0.1:8788/onebot/events`，消息格式选 `array`，开启/填写与服务端一致的 Token（关闭上报自身消息）。
-4. 双击 `start-all.bat` 或安装桌面启动器，接入设置中完成 QQ 登录、接口和 DeepSeek 配置。
-5. 访问与群管理中配置允许查询的群及订阅来源/分类。首次启用自动推送建立历史基线，避免补发。
+1. 安装 Python 3.12+，准备本项目源码，使用 `crawler/build_exe.py` 构建 `school-radar-pkg/school-radar/school-radar.exe`。
+2. 执行 `powershell -NoProfile -File .\qq-service\setup.ps1`，创建服务运行环境与默认 `bridge/bridge-config.json`（保留既有设置与数据库）。
+3. 双击 `start-all.bat` 启动服务（默认监听 `0.0.0.0:8788`）：
+   - 管理员访问 `http://127.0.0.1:8788/admin` 登录后台。
+   - 在 **发信与采集 → SMTP 邮件与模型** 中填写 SMTP 服务器、端口、发信邮箱、授权码及对外访问根地址，保存并发送测试邮件验证。
+4. 将学生订阅网页地址（如 `https://你的域名/subscribe` 或校内 `http://<服务器IP>:8788/subscribe`）分享给学生：学生验证邮箱并勾选学院/部门后即可接收新通知邮件。
 
-管理页 http://127.0.0.1:8788；通知工作台 http://127.0.0.1:8765。采集默认60分钟，QQ每分钟只读本地通知库。采集调度独立位于 `bridge/bridge.py`，只采集、不发任何消息；管理服务负责 QQ 发送。
+## 升级说明
 
-## 功能
+先备份原配置、`radar.db` 与 `service.db`；不要清空已有历史记录。本版本新增 `subscribers`、`email_verifications`、`email_baselines`、`email_deliveries` 表并与旧表共存。首次订阅或启用邮箱会自动建立当前通知库基线，不会补发大量历史旧通知；发送中断结果不确定时不自动重发。
 
-- 群内 @ 查询奖学金、补考和竞赛等通知；上下文追问详情。
-- 每群选择来源和分类，新增通知单行附原文链接，招聘等按全局规则过滤。
-- 手动选择内容、预览接收对象后发送；不确定回执保留、不自动重发。
-- 桌面浏览、阅读、收藏、采集状态和 QQ 登录，二维码仅本地生成。
-- 模型凭据只来自本项目配置或 `DEEPSEEK_API_KEY`，不读取其他应用凭据。
+相关文档：[邮件服务说明](qq-service/README.md) / [桌面说明](desktop/README.md) / [Windows云服务器部署指南](docs/cloud-deploy.md) / [版本更新](CHANGELOG.md)。
 
-## 升级
-
-先备份原配置、通知库和发送数据库；不要清空 `service.db` 或重新初始化已用群。将原采集间隔和QQ过滤规则迁移到 `bridge/bridge-config.json`，不要复制旧渠道凭据。旧发送记录和私密配置留在本机备份，升级不删除账号文件，也不会卸载用户其他应用。维护重启使用 `--wait-first-round`，不立即抓取。
-
-桌面安装包仅安装启动器和页面，需要已有项目、Python、NapCat与采集器，不是全组件离线包。[QQ服务说明](qq-service/README.md) / [桌面说明](desktop/README.md) / [Windows云服务器部署指南](docs/cloud-deploy.md)。发布说明见 [CHANGELOG](CHANGELOG.md)。
-
-自研代码MIT；采集器来自上游GPL-3.0，修改源码在 `crawler/`。学校标识不在代码授权范围。禁止上传runtime、.venv、数据库、日志或密钥。
+自研代码 MIT；采集器来自上游 GPL-3.0，修改源码在 `crawler/`。禁止上传 `runtime/`、`.venv/`、数据库、日志或密钥。

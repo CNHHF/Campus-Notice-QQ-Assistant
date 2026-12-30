@@ -4,7 +4,7 @@
   <meta charset="utf-8"/>
   <meta content="width=device-width,initial-scale=1" name="viewport"/>
   <title>
-   校园通知 · 管理中心
+   校园通知 · 邮件管理中心
   </title>
   <link href="/favicon.ico" rel="icon" type="image/x-icon"/>
   <link href="/style.css" rel="stylesheet"/>
@@ -18,16 +18,16 @@
   <div class="login" id="login">
    <form class="login-card" id="login-form">
     <div class="brand-mark">
-     <img src="/school-logo.png" alt="浙江财经大学东方学院校徽" width="40" height="40"/>
+     <img alt="浙江财经大学东方学院校徽" height="40" src="/school-logo.png" width="40"/>
     </div>
     <span class="eyebrow">
-     CAMPUS NOTICE
+     CAMPUS NOTICE · ADMIN
     </span>
     <h1>
      校园通知管理中心
     </h1>
     <p>
-     查看校园通知，管理订阅与消息投递。
+     查看校园通知，管理学生邮箱订阅与 SMTP 自动投递。
     </p>
     <label>
      管理口令
@@ -39,20 +39,20 @@
     <p id="login-error" role="alert">
     </p>
     <small>
-     仅在本机运行 · QQ 登录由你本人扫码完成
+     管理员后台需口令登录 · 学生自主订阅页位于 /subscribe
     </small>
    </form>
   </div>
   <div hidden="" id="shell">
    <aside id="main-sidebar">
-    <a class="brand" href="/">
+    <a class="brand" href="/admin">
      <span class="brand-mark">
-      <img src="/school-logo.png" alt="浙江财经大学东方学院校徽" width="40" height="40"/>
+      <img alt="浙江财经大学东方学院校徽" height="40" src="/school-logo.png" width="40"/>
      </span>
      <span>
       东方 · 通知
       <small>
-       校园通知工作站
+       校园邮件工作站
       </small>
      </span>
     </a>
@@ -86,18 +86,18 @@
        投递中心
       </span>
      </button>
-     <button aria-label="访问与群管理" class="nav" data-view="access" title="访问与群管理">
+     <button aria-label="订阅邮箱管理" class="nav" data-view="access" title="订阅邮箱管理">
       <svg aria-hidden="true" class="nav-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 24 24">
-       <circle cx="9" cy="8" r="3">
-       </circle>
-       <path d="M3 20v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5">
+       <rect height="14" rx="2" width="18" x="3" y="5">
+       </rect>
+       <path d="m3 7 9 6 9-6">
        </path>
       </svg>
       <span>
-       访问与群管理
+       订阅邮箱管理
       </span>
      </button>
-     <button aria-label="接入设置" class="nav" data-view="connect" title="接入设置">
+     <button aria-label="发信与采集" class="nav" data-view="connect" title="发信与采集">
       <svg aria-hidden="true" class="nav-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 24 24">
        <path d="M4 7h16M4 17h16">
        </path>
@@ -107,7 +107,7 @@
        </circle>
       </svg>
       <span>
-       接入设置
+       发信与采集
       </span>
      </button>
     </nav>
@@ -156,9 +156,9 @@
      </button>
      <span class="dot">
      </span>
-     QQ 通知助手
+     邮件通知助手
      <small>
-      学校抓取间隔可在设置中调整
+      抓取间隔与发信邮箱可在设置调整
      </small>
      <button class="text-button" id="logout">
       退出管理页面
@@ -170,7 +170,7 @@
      <div class="page-heading">
       <div>
        <span class="eyebrow">
-        校园信息 / 管理工作站
+        校园信息 / 邮件推送管理工作站
        </span>
        <h1 id="view-title">
         通知收件箱
@@ -178,9 +178,9 @@
       </div>
      </div>
      <div class="header-right">
-      <span class="chip">
-       本机部署
-      </span>
+      <a class="chip link-chip" href="/subscribe" rel="noopener noreferrer" target="_blank">
+       学生订阅页 ↗
+      </a>
       <span class="inbox-health" id="inbox-health">
        连接中
       </span>
@@ -197,18 +197,18 @@
         工作概况
        </span>
        <h2>
-        今天的通知与投递
+        今天的通知与邮件投递
        </h2>
        <p id="overview-schedule">
         正在读取采集计划…
        </p>
       </div>
       <div class="quick-actions">
-       <button class="secondary" data-view="workbench">
-        浏览通知
-       </button>
+       <a class="secondary" href="/subscribe" rel="noopener noreferrer" target="_blank">
+        学生订阅页 ↗
+       </a>
        <button class="primary" data-view="notices">
-        查询与推送
+        查询与手动群发
         <span aria-hidden="true">
          ↗
         </span>
@@ -224,40 +224,40 @@
         —
        </strong>
        <small>
-        本地公开通知档案
+        公开通知档案总数
        </small>
       </article>
       <article>
        <span>
-        已启用群
+        已订阅邮箱
        </span>
-       <strong id="metric-groups">
+       <strong id="metric-subscribers">
+        0
+       </strong>
+       <small id="metric-subscribers-sub">
+        共 0 个邮箱 · 启用 0 个
+       </small>
+      </article>
+      <article>
+       <span>
+        覆盖订阅部门
+       </span>
+       <strong id="metric-depts">
         0
        </strong>
        <small>
-        已启用的群访问
+        有学生订阅的学院/部门数
        </small>
       </article>
       <article>
        <span>
-        私聊授权
-       </span>
-       <strong id="metric-users">
-        0
-       </strong>
-       <small>
-        仅指定 QQ 可以查询
-       </small>
-      </article>
-      <article>
-       <span>
-        QQ 成功投递
+        邮件成功投递
        </span>
        <strong id="metric-sent">
         0
        </strong>
        <small id="metric-pending">
-        暂无待发通知
+        暂无待发邮件
        </small>
       </article>
      </div>
@@ -269,11 +269,11 @@
           运行流水
          </h2>
          <span class="muted">
-          投递、查询与管理操作
+          邮件投递、学生订阅与管理操作
          </span>
         </div>
         <div class="empty" id="activity-list">
-         配置 QQ 接入后，运行记录将在这里显示。
+         配置 SMTP 发信邮箱后，运行记录将在这里显示。
         </div>
        </article>
       </div>
@@ -287,31 +287,27 @@
           启动 / 修复
          </button>
          <button class="secondary probe">
-          检查连接
+          检查 SMTP
          </button>
         </div>
         <p class="muted" id="services-message" role="status">
-         补齐通知采集调度、通知工作台和 QQ 客户端；已运行的服务会跳过。
+         检查通知采集调度与通知工作台；已运行的服务会跳过。
         </p>
-
-
-
-
         <div class="status-row">
          <span>
-          QQ 客户端
+          SMTP 发信服务
          </span>
-         <span class="status" id="qq-status">
-          尚未接入
+         <span class="status" id="smtp-status">
+          尚未配置
          </span>
         </div>
         <div class="status-row">
          <span>
-          DeepSeek 查询
+          学生订阅网页
          </span>
-         <span class="status" id="model-status">
-          未配置
-         </span>
+         <a class="status good" href="/subscribe" rel="noopener noreferrer" target="_blank">
+          已开放 /subscribe ↗
+         </a>
         </div>
         <div class="status-row">
          <span>
@@ -323,19 +319,27 @@
         </div>
         <div class="status-row">
          <span>
-          最后收到有效查询
+          DeepSeek 配置
          </span>
-         <span id="last-event">
+         <span class="status" id="model-status">
+          未配置
+         </span>
+        </div>
+        <div class="status-row">
+         <span>
+          最近邮件投递
+         </span>
+         <span id="last-delivery">
           暂无
          </span>
         </div>
         <div class="info-note">
-         新群先建立通知基线，仅自动推送启用后的新通知。发送结果不确定时会保留记录，不自动重发。
+         学生首次订阅时先对当前通知库建立基线，只推送订阅后的新通知；发送中断结果不确定时不自动重发。
         </div>
        </article>
        <details class="operation-rules">
         <summary>
-         查询与推送约定
+         邮件推送与订阅约定
         </summary>
         <div class="rule">
          <b>
@@ -343,10 +347,10 @@
          </b>
          <div>
           <strong>
-           @ 后才回答
+           基线防刷屏
           </strong>
           <p>
-           提到名字、引用消息、拍一拍都不触发。
+           新邮箱首次保存订阅不会补发历史旧通知，避免一次涌入上百封邮件。
           </p>
          </div>
         </div>
@@ -356,10 +360,10 @@
          </b>
          <div>
           <strong>
-           通知始终附原文
+           每封邮件附原文与退订
           </strong>
           <p>
-           自动推送不调用模型；自然语言查询用 DeepSeek。
+           正文含来源部门、摘要、学校原文链接及一键退订/修改入口。
           </p>
          </div>
         </div>
@@ -369,10 +373,10 @@
          </b>
          <div>
           <strong>
-           上下文按人隔离
+           按部门精准匹配
           </strong>
           <p>
-           同一群中各自的查询互不混用，20 分钟后过期。
+           仅推送学生勾选部门的新通知，同时受全局排除词和有效期规则约束。
           </p>
          </div>
         </div>
@@ -407,81 +411,88 @@
       </div>
      </div>
      <div class="workbench-frame">
-      <iframe id="radar-frame" referrerpolicy="no-referrer" title="校园通知浏览与个人档案">
+      <iframe id="radar-frame" referrerpolicy="no-referrer" title="校园通知浏览与归档">
       </iframe>
      </div>
     </section>
     <section class="view" hidden="" id="access">
-     <div class="section-intro">
-      <h2>
-       访问名单与群订阅
-      </h2>
-      <p>
-       管理私聊查询权限、群访问和各群的自动推送订阅。
-      </p>
+     <div class="section-intro subscribe-intro-bar">
+      <div>
+       <h2>
+        学生订阅邮箱管理
+       </h2>
+       <p>
+        学生可在公开网页自主验证邮箱并勾选关注的网页部门；管理员也可以在此直接添加、调整部门或停用订阅。
+       </p>
+      </div>
+      <div class="quick-actions">
+       <button class="secondary" id="copy-subscribe-url" type="button">
+        复制学生端链接
+       </button>
+       <a class="primary" href="/subscribe" rel="noopener noreferrer" target="_blank">
+        打开学生订阅页 ↗
+       </a>
+      </div>
      </div>
-     <div class="two-cols">
+     <div class="two-cols subscriber-layout">
       <article class="panel">
        <div class="panel-heading">
         <h2>
-         私聊白名单
+         手动添加 / 更新订阅邮箱
         </h2>
         <span class="chip">
-         按人授权
+         免验证码直通
         </span>
        </div>
-       <form class="add-form" id="user-form">
+       <form class="sub-admin-form" id="subscriber-form">
         <label>
-         QQ 号
-         <input id="user-id" inputmode="numeric" pattern="[1-9][0-9]{4,15}" placeholder="例如 123456789" required=""/>
+         接收邮箱地址
+         <input id="sub-email" maxlength="120" placeholder="例如 student@qq.com" required="" type="email"/>
         </label>
         <label>
-         备注
-         <input id="user-label" maxlength="40" placeholder="同学 / 试用者"/>
+         备注 / 姓名（选填）
+         <input id="sub-label" maxlength="40" placeholder="例如 测试邮箱 / 教务处老师"/>
         </label>
-        <button class="primary">
-         添加
+        <div class="sub-dept-picker">
+         <div class="sub-dept-head">
+          <span>
+           订阅部门（至少勾选 1 个）
+          </span>
+          <div class="mini-actions">
+           <button class="text-button" id="sub-pick-all" type="button">
+            全选
+           </button>
+           <button class="text-button" id="sub-pick-clear" type="button">
+            清空
+           </button>
+          </div>
+         </div>
+         <div class="dept-check-grid" id="sub-add-sources">
+         </div>
+        </div>
+        <button class="primary" type="submit">
+         保存订阅邮箱
         </button>
        </form>
-       <div class="list" id="user-list">
-       </div>
       </article>
       <article class="panel">
        <div class="panel-heading">
         <h2>
-         测试群与推送
+         已订阅邮箱列表
         </h2>
-        <span class="chip">
-         仅 @ 回复
+        <span class="chip" id="sub-count-chip">
+         0 人
         </span>
-       </div>
-       <form class="add-form" id="group-form">
-        <label>
-         群号
-         <input id="group-id" inputmode="numeric" pattern="[1-9][0-9]{4,15}" placeholder="填入测试群号" required=""/>
-        </label>
-        <label>
-         备注
-         <input id="group-label" maxlength="40" placeholder="校园通知测试群"/>
-        </label>
-        <button class="primary">
-         添加
+        <button class="secondary" id="refresh-access" type="button">
+         刷新列表
         </button>
-       </form>
-       <div class="list" id="group-list">
        </div>
-       <div class="info-note">
-        添加群后需另行打开“自动推送”。首次启用建立基线，不补发已有历史。关闭群会同时停止查询与推送。
+       <div class="sub-search-bar">
+        <input aria-label="按邮箱或备注筛选" id="sub-filter" placeholder="搜索邮箱、备注或已订阅部门…" type="search"/>
+       </div>
+       <div class="list" id="subscriber-list">
        </div>
       </article>
-     </div>
-     <div class="save-bar">
-      <span>
-       修改即时保存到本机，可随时停用或移除。
-      </span>
-      <button class="secondary" id="refresh-access">
-       刷新名单
-      </button>
      </div>
     </section>
     <section class="view" id="notices">
@@ -489,7 +500,18 @@
       <article class="inbox-list-pane" id="search-panel">
        <div id="search-body">
         <div class="inbox-list-caption">
-         <select id="inbox-folder-mobile" aria-label="通知分组"><option value="all">全部通知</option><option value="unread">未读通知</option><option value="starred">我的收藏</option></select><strong id="inbox-folder-title">
+         <select aria-label="通知分组" id="inbox-folder-mobile">
+          <option value="all">
+           全部通知
+          </option>
+          <option value="unread">
+           未读通知
+          </option>
+          <option value="starred">
+           我的收藏
+          </option>
+         </select>
+         <strong id="inbox-folder-title">
           全部通知
          </strong>
          <span id="inbox-result-count">
@@ -509,7 +531,15 @@
          <summary>
           学院、部门与日期
          </summary>
-         <div class="search-filters"><label>通知主题<select id="inbox-category-mobile" aria-label="通知主题"><option value="">全部主题</option></select></label>
+         <div class="search-filters">
+          <label>
+           通知主题
+           <select aria-label="通知主题" id="inbox-category-mobile">
+            <option value="">
+             全部主题
+            </option>
+           </select>
+          </label>
           <label>
            学院 / 部门
            <select id="search-source">
@@ -565,7 +595,8 @@
          <button class="secondary" disabled="" id="search-prev">
           上一页
          </button>
-         <span id="search-page" aria-live="polite"></span>
+         <span aria-live="polite" id="search-page">
+         </span>
          <button class="secondary" disabled="" id="search-next">
           下一页
          </button>
@@ -588,7 +619,7 @@
           标为未读
          </button>
          <button class="primary" hidden="" id="reader-pick" type="button">
-          加入推送清单
+          加入邮件推送清单
          </button>
         </div>
        </div>
@@ -615,20 +646,20 @@
        未选择通知
       </span>
       <button class="primary" id="open-compose" type="button">
-       推送清单
+       邮件推送清单
        <b id="compose-count">
         0
        </b>
       </button>
      </div>
-     <section aria-label="通知推送清单" aria-modal="true" class="compose-drawer" hidden="" id="compose-drawer" role="dialog">
+     <section aria-label="邮件推送清单" aria-modal="true" class="compose-drawer" hidden="" id="compose-drawer" role="dialog">
       <div class="drawer-heading">
        <div>
         <span class="eyebrow">
-         确认后才会发送
+         确认后才会发送邮件
         </span>
         <h2>
-         推送清单
+         邮件推送清单
         </h2>
        </div>
        <button class="secondary" id="close-compose" type="button">
@@ -638,7 +669,7 @@
       <article class="panel" id="manual-panel">
        <div class="panel-heading">
         <h2>
-         选择接收对象
+         选择接收邮箱
         </h2>
         <span class="chip" id="manual-count">
          已选 0 条通知
@@ -647,12 +678,12 @@
          收起设置
         </button>
        </div>
-       <ol aria-label="手动推送步骤" class="compose-steps">
+       <ol aria-label="手动发送步骤" class="compose-steps">
         <li class="current">
          选择通知
         </li>
         <li>
-         选择对象
+         选择邮箱
         </li>
         <li>
          预览确认
@@ -660,14 +691,22 @@
        </ol>
        <div id="manual-body">
         <p class="muted">
-         勾选上方查询结果，再选择接收群或私人 QQ。每次最多50条通知、10个接收对象。
+         勾选通知后，再选择已启用的接收邮箱。每次最多 50 条通知、50 个邮箱。
         </p>
-        <div class="two-cols" id="manual-targets">
+        <div class="manual-target-tools">
+         <button class="text-button" id="manual-targets-all" type="button">
+          全选已启用邮箱
+         </button>
+         <button class="text-button" id="manual-targets-clear" type="button">
+          清空邮箱勾选
+         </button>
+        </div>
+        <div id="manual-targets">
         </div>
        </div>
        <div class="manual-actions">
         <button class="primary" id="manual-preview">
-         预览推送
+         预览发送清单
         </button>
         <button class="secondary" id="manual-clear">
          清空通知选择
@@ -676,15 +715,15 @@
          取消发送
         </button>
         <button class="primary" hidden="" id="manual-send">
-         确认发送以上通知
+         确认发送以上邮件
         </button>
        </div>
        <div class="info-note" id="manual-summary" role="status">
-        先选择通知和接收对象，再预览内容。已发通知须单独确认重发；结果不确定的消息不会自动重发。
+        先选择通知和接收邮箱，再预览。已发邮件须单独确认重发；发送中断不确定的记录不会自动重发。
        </div>
        <details id="manual-details">
         <summary>
-         展开 / 收起推送明细
+         展开 / 收起发送明细
         </summary>
         <div id="manual-items">
         </div>
@@ -692,16 +731,10 @@
       </article>
       <article class="panel examples">
        <h2>
-        在 QQ 中这样问
+        邮件投递说明
        </h2>
-       <code>
-        @校园通知助手 最近有哪些奖学金通知？
-       </code>
-       <code>
-        @校园通知助手 第2条详情
-       </code>
        <p>
-        每次群内提问都需要 @。也支持“查通知 奖学金”，无需模型即可检索。
+        管理员手动推送不受学生订阅部门限制，可用于紧急重要通知的全员或定向邮箱补发。自动推送则会严格按照学生在 /subscribe 勾选的部门过滤。
        </p>
       </article>
      </section>
@@ -711,10 +744,10 @@
     <section class="view" hidden="" id="connect">
      <div class="settings-heading">
       <h2>
-       服务与自动化
+       发信服务与采集设置
       </h2>
       <p>
-       设置采集计划、消息规则与机器人连接。
+       配置学校通知抓取计划、邮件过滤规则与 SMTP 发信服务器。
       </p>
       <button class="text-button" data-view="workbench" type="button">
        打开高级工作台：个人档案、分类校正与完整归档
@@ -722,12 +755,11 @@
      </div>
      <div aria-label="设置分区" class="settings-tabs" role="tablist">
       <button aria-controls="pane-automation" aria-selected="true" data-setting-tab="automation" id="tab-automation" role="tab" type="button">
-       采集与推送
+       采集与推送规则
       </button>
-      <button aria-controls="pane-qq" aria-selected="false" data-setting-tab="qq" id="tab-qq" role="tab" tabindex="-1" type="button">
-       QQ 与模型
+      <button aria-controls="pane-email" aria-selected="false" data-setting-tab="email" id="tab-email" role="tab" tabindex="-1" type="button">
+       SMTP 邮件与模型
       </button>
-
      </div>
      <div aria-labelledby="tab-automation" class="settings-pane" id="pane-automation" role="tabpanel">
       <article class="panel schedule-panel">
@@ -740,7 +772,7 @@
          <input id="crawl-interval" max="180" min="10" required="" step="1" type="number" value="60"/>
         </label>
         <p class="muted">
-         最低 10 分钟，最长 180 分钟。QQ 查询与推送共享这份抓取数据；QQ 的每分钟检查只读本地数据库。保存不立即抓取或推送，运行中的调度最多 5 秒读取新设置；缩短间隔后如已到期，将进入正常抓取轮次。
+         最低 10 分钟，最长 180 分钟。推荐保持 60 分钟，避免对学校官网造成过大压力。保存后将在当前等待周期内读取新间隔。
         </p>
         <button class="primary">
          保存抓取间隔
@@ -765,20 +797,19 @@
        </details>
       </article>
       <article class="panel policy-panel">
-       <details>
+       <details open="">
         <summary>
          <strong>
-          自动推送与全局规则
+          电子邮件自动推送全局规则
          </strong>
         </summary>
         <p class="muted">
-         只影响自动推送，查询与手动选择推送仍可使用。群订阅同时受这些规则限制；恢复后仅处理仍在有效期且未推过的通知。
+         只影响自动邮件推送，手动推送与通知收件箱浏览仍可用。每位学生邮箱同时受各自订阅部门过滤。
         </p>
         <form id="push-preferences-form">
-
          <label class="toggle-label">
-          <input id="qq-push-paused" type="checkbox"/>
-          暂停 QQ 自动推送
+          <input id="email-push-paused" type="checkbox"/>
+          暂停电子邮件自动推送
          </label>
          <label>
           排除标题关键词（每行一个）
@@ -805,49 +836,148 @@
        </details>
       </article>
      </div>
-     <div aria-labelledby="tab-qq" class="settings-pane" hidden="" id="pane-qq" role="tabpanel">
-      <article class="panel qq-console-panel">
-       <div class="panel-head"><div><p class="eyebrow">QQ 客户端</p><h2>登录与连接</h2></div><span id="qq-console-badge" class="badge">待检查</span></div>
-       <p id="qq-console-message" aria-live="polite">在这里检查登录、扫码和消息通道，无需另输 NapCat Token。</p>
-       <div class="qq-console-layout">
+     <div aria-labelledby="tab-email" class="settings-pane" hidden="" id="pane-email" role="tabpanel">
+      <article class="panel smtp-diag-panel">
+       <div class="panel-head">
         <div>
-         <dl class="qq-diagnostics" id="qq-diagnostics"></dl>
-         <p class="info-note" id="qq-queue-note">登录成功后，待发通知会按现有规则自动推送；结果不确定的消息不会自动重发。</p>
-         <div class="form-actions">
-          <button type="button" class="secondary" id="qq-login-qr">刷新二维码</button>
-          <button type="button" class="secondary" id="qq-console-refresh">刷新状态</button>
-          <button type="button" class="secondary" id="qq-console-start">启动 / 修复服务</button>
-         </div>
+         <p class="eyebrow">
+          SMTP 发信通道
+         </p>
+         <h2>
+          连接诊断与测试邮件
+         </h2>
         </div>
-        <div class="qq-login-box" id="qq-login-box" hidden="">
-         <img id="qq-login-image" alt="QQ 机器人登录二维码" width="220" height="220"/>
-         <p>用机器人 QQ 扫码，在手机上确认。</p>
-         <small>未登录时自动显示，过期后自动更新。</small>
-        </div>
+        <span class="badge" id="smtp-diag-badge">
+         未配置
+        </span>
+       </div>
+       <p class="muted" id="smtp-diag-message" role="status">
+        配置并保存发信邮箱后，请先点击“发送测试邮件”验证可用性。
+       </p>
+       <div class="smtp-presets">
+        <span>
+         常用邮箱预设：
+        </span>
+        <button class="secondary preset-btn" data-host="smtp.qq.com" data-port="465" data-sec="ssl" type="button">
+         QQ 邮箱 (465 SSL)
+        </button>
+        <button class="secondary preset-btn" data-host="smtp.163.com" data-port="465" data-sec="ssl" type="button">
+         163 邮箱 (465 SSL)
+        </button>
+        <button class="secondary preset-btn" data-host="smtp.exmail.qq.com" data-port="465" data-sec="ssl" type="button">
+         腾讯企业邮 (465 SSL)
+        </button>
+       </div>
+       <div class="test-mail-row">
+        <input aria-label="测试收件邮箱" id="test-email-to" maxlength="120" placeholder="输入测试收件邮箱地址，例如 yourname@qq.com" type="email"/>
+        <button class="primary" id="send-test-email" type="button">
+         发送测试邮件
+        </button>
+        <button class="secondary probe" type="button">
+         检查连接
+        </button>
        </div>
       </article>
-      <div class="section-intro">
-       <h2>
-        连接你的 QQ 机器人
-       </h2>
-       <p>
-        使用支持 OneBot v11 的 QQ 客户端。此服务独立运行，不依赖其他消息渠道。
-       </p>
-      </div>
       <div class="two-cols">
        <article class="panel">
         <h2>
-         账号与模型
+         SMTP 发信服务器设置
         </h2>
-        <form id="settings-form">
+        <form id="smtp-form">
+         <label class="toggle-label smtp-enable-row">
+          <input checked="" id="smtp-enabled" type="checkbox"/>
+          启用电子邮件自动投递与学生验证码发送
+         </label>
+         <div class="smtp-pair">
+          <label>
+           SMTP 服务器地址
+           <input id="smtp-host" maxlength="120" placeholder="例如 smtp.qq.com" required="" type="text"/>
+          </label>
+          <label>
+           端口
+           <input id="smtp-port" max="65535" min="1" required="" type="number" value="465"/>
+          </label>
+         </div>
          <label>
-          机器人 QQ 号
-          <input id="bot-qq" inputmode="numeric" pattern="[1-9][0-9]{4,15}" placeholder="扫码登录的备用 QQ"/>
+          加密方式
+          <select id="smtp-security">
+           <option value="ssl">
+            SSL / TLS（推荐 465 端口）
+           </option>
+           <option value="starttls">
+            STARTTLS（通常为 587 端口）
+           </option>
+           <option value="none">
+            无加密（仅限校内可信 25 端口中继）
+           </option>
+          </select>
          </label>
          <label>
-          OneBot HTTP 地址
-          <input id="onebot-url" required="" type="url" value="http://127.0.0.1:3000"/>
+          发信账号（Username）
+          <input id="smtp-username" maxlength="120" placeholder="通常与发件人邮箱相同" type="text"/>
          </label>
+         <label>
+          邮箱授权码 / SMTP 密码
+          <input autocomplete="new-password" id="smtp-password" maxlength="256" placeholder="填写邮箱授权码；留空保留已保存密码" type="password"/>
+         </label>
+         <small id="smtp-password-hint">
+          密码仅保存在服务器本地 config.json，不会回显到网页。
+         </small>
+         <div class="smtp-pair">
+          <label>
+           发件人邮箱（From）
+           <input id="smtp-sender-email" maxlength="120" placeholder="例如 notice@qq.com" required="" type="email"/>
+          </label>
+          <label>
+           发件人名称
+           <input id="smtp-sender-name" maxlength="60" placeholder="东方知讯校园通知助手" type="text"/>
+          </label>
+         </div>
+         <label>
+          对外访问根地址（用于邮件内“修改订阅 / 一键退订”链接）
+          <input id="smtp-public-url" placeholder="例如 https://你的域名 或 http://10.1.15.53:8788" type="url"/>
+         </label>
+         <div class="form-actions">
+          <button class="primary" type="submit">
+           保存发信设置
+          </button>
+         </div>
+        </form>
+       </article>
+       <article class="panel">
+        <h2>
+         配置指南与可选 AI 设置
+        </h2>
+        <ol class="steps">
+         <li>
+          <strong>
+           开启邮箱 SMTP 并获取授权码
+          </strong>
+          <p>
+           QQ 邮箱/163 邮箱需在网页端「设置 → 账户安全」开启 POP3/SMTP 服务，并生成专用“授权码”（非网页登录密码）。
+          </p>
+         </li>
+         <li>
+          <strong>
+           填写配置并发送测试邮件
+          </strong>
+          <p>
+           保存后用上方“发送测试邮件”确认能成功投递，再把学生订阅页链接 /subscribe 分享给同学使用。
+          </p>
+         </li>
+         <li>
+          <strong>
+           学校 443 端口映射建议
+          </strong>
+          <p>
+           将学校公网或校园网 443 反向代理至本机 8788 端口后，把对外地址填入左侧“对外访问根地址”，邮件里的退订链接即可点击直达。
+          </p>
+         </li>
+        </ol>
+        <form class="model-mini-form" id="model-form">
+         <h3>
+          DeepSeek 模型设置（可选）
+         </h3>
          <label>
           DeepSeek 模型
           <select id="model">
@@ -864,80 +994,25 @@
          </label>
          <label>
           DeepSeek API Key
-          <input autocomplete="new-password" id="deepseek-key" placeholder="留空保留已有值，可使用 DEEPSEEK_API_KEY" type="password"/>
+          <input autocomplete="new-password" id="deepseek-key" placeholder="留空保留已有值" type="password"/>
          </label>
-         <small>
-          Key 仅保存于本机运行配置，不回传到页面。自动通知推送无需 Key。
-         </small>
          <div class="form-actions">
-          <button class="primary">
-           保存设置
-          </button>
-          <button class="secondary probe" type="button">
-           检查 QQ 连接
+          <button class="secondary" type="submit">
+           保存模型设置
           </button>
          </div>
+         <span class="muted" id="usage-text">
+          模型用量尚未产生
+         </span>
         </form>
        </article>
-       <article class="panel">
-        <h2>
-         接入步骤
-        </h2>
-        <ol class="steps">
-         <li>
-          <strong>
-           安装并登录 QQ 客户端
-          </strong>
-          <p>
-           支持 OneBot v11 的客户端，例如 NapCat。使用备用 QQ，由你本人扫码。
-          </p>
-         </li>
-         <li>
-          <strong>
-           配置两个 HTTP 通道
-          </strong>
-          <p>
-           HTTP 服务端用于发消息，HTTP 客户端用于上报消息。都使用本机地址与 Token。
-          </p>
-         </li>
-         <li>
-          <strong>
-           保存账号并检查连接
-          </strong>
-          <p>
-           填写机器人 QQ 号，检查通过后加入测试群，再打开群自动推送。
-          </p>
-         </li>
-        </ol>
-        <button class="secondary" id="export-config">
-         下载 OneBot 配置示例
-        </button>
-        <div class="info-note">
-         示例含接入 Token，只交给本机 QQ 客户端，勿上传仓库。接收消息格式必须设为 array。
-        </div>
-        <a href="https://napneko.github.io/guide/boot/Shell" rel="noopener noreferrer" target="_blank">
-         查看 NapCat 官方安装说明 ↗
-        </a>
-       </article>
       </div>
-      <article class="panel">
-       <h2>
-        本版范围
-       </h2>
-       <p>
-        校园通知查询、群自动推送、访问控制与查询上下文。登录附件、教务身份绑定、闲聊、语音和表情包均未启用。
-       </p>
-       <span class="muted" id="usage-text">
-        模型用量尚未产生
-       </span>
-      </article>
      </div>
-
     </section>
     <footer>
      东方 · 校园通知工作站
      <span>
-      本地运行 · QQ 群仅 @ 回复
+      本地与校园网部署 · SMTP 电子邮件自动投递
      </span>
     </footer>
    </main>

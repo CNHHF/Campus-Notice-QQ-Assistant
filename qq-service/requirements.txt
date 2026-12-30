@@ -1,1 +1,1 @@
-qrcode==8.2
+# Uses Python 3.12 standard library only (smtplib, email, sqlite3, http.server).
